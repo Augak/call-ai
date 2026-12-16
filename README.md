@@ -1,112 +1,77 @@
-# TanStack Chat Template
+<p align="center">
+  <img src="docs/brand.svg" alt="call-ai — mobile-first AI chat project" width="100%">
+</p>
 
-A modern chat template built with TanStack Router and Claude AI integration features a clean, responsive interface.
+<p align="center">
+  <strong>A mobile-first place to build and explore AI conversations.</strong><br>
+  Anthropic Claude · streaming replies · Markdown and code rendering
+</p>
 
-**Demo:** https://tanstack-starter.netlify.app/
+<p align="center">
+  <code>React 19</code> &nbsp;·&nbsp; <code>TanStack Start</code> &nbsp;·&nbsp; <code>TypeScript</code> &nbsp;·&nbsp; <code>MIT</code>
+</p>
 
-## Project notes
+> **Before production:** Convex conversation reads are currently not scoped to an owner. Do not enable Convex persistence for real or sensitive users until authentication and per-user authorization are implemented and tested. This is not an account-isolated multi-user chat.
 
-This repository is the Kastine Augak `call-ai` project. It is a starting point for a privacy-conscious, mobile-first AI chat experience. Keep provider credentials server-side and validate the production deployment before enabling persistence, analytics, or uploads.
+`call-ai` is an evolving chat project, not a claim of a finished hosted product. The repository includes a responsive conversation interface, Claude integration, streaming responses, customizable system prompts, Markdown/code rendering, request validation, and dependency-free request-boundary tests.
 
-## Accessibility and privacy
+## Start here
 
-See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for the Android/TalkBack release checklist, focus requirements, responsive checks, and privacy safeguards.
-
-## Features
-
-### AI capabilities
-
-- Claude integration
-- Markdown formatting with syntax highlighting
-- Customizable system prompts
-- Streaming responses
-
-### User experience
-
-- Responsive interface
-- Conversation management
-- API key configuration
-- Markdown rendering with code highlighting
-
-## Architecture
-
-- Frontend: React with TanStack Start
-- Routing: TanStack Router
-- State: TanStack Store
-- Optional database: Convex
-- Styling: Tailwind CSS
-- AI integration: Anthropic Claude
-- Build tool: Vite/Vinxi
-
-## Prerequisites
-
-- Node.js 20.9 or newer
-- Anthropic API access
-- Optional Convex account for persistence
-- Optional Netlify CLI for local function testing
-
-## Getting started
-
-1. Clone this repository:
-
-   ```bash
-   git clone https://github.com/Augak/call-ai.git
-   cd call-ai
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Copy the environment template:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Add the server-side provider configuration to `.env`. Never commit `.env`.
-
-5. Start development:
-
-   ```bash
-   npm run dev
-   ```
-
-6. Build for production:
-
-   ```bash
-   npm run build
-   ```
-
-7. Preview the production build:
-
-   ```bash
-   npm run serve
-   ```
-
-## Netlify
-
-For local Netlify function testing:
+**Requirements:** Node.js 20.9+ and Anthropic API access. Convex and the Netlify CLI are optional.
 
 ```bash
-npm install -g netlify-cli
-netlify dev
+git clone https://github.com/Augak/call-ai.git
+cd call-ai
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-For deployment, connect the repository in Netlify, configure environment variables in the site dashboard, and run the project's documented build command. Do not expose provider secrets in client-side variables.
+Add `ANTHROPIC_API_KEY` to `.env`; the key must remain server-side (never use a `VITE_` prefix for provider secrets). For a production build and local preview:
 
-## Production checklist
+```bash
+npm run build
+npm run serve
+```
 
-- Confirm the build command and output directory in the deployment dashboard.
-- Configure HTTPS and server-side API secrets.
-- Review model-provider retention and logging policies.
-- Test TalkBack, narrow Android widths, reduced motion, streaming states, errors, and retry/stop controls.
-- Record test evidence and outstanding limitations before release.
+Tests for request validation and new-conversation isolation:
 
-## Chat request safety
+```bash
+npm test
+```
 
-The server validates chat payloads before calling Anthropic. Requests are sent with POST, message and context sizes are bounded, custom system-prompt text is not logged, and model responses are marked `no-store`. Run `npm test` for the dependency-free request-boundary tests.
+## What the code does
 
-**Production privacy blocker:** the current optional Convex conversation query is not owner-scoped and returns all conversations in its deployment. Do not enable Convex persistence for real users until authenticated per-user ownership and authorization checks are implemented and tested. See [Chat request security notes](docs/CHAT_REQUEST_SECURITY.md).
+- Sends chat requests to Anthropic from the server; validates message roles and request size before provider calls.
+- Supports up to 40 messages per request, 12,000 characters per message, 40,000 characters across history, and 8,000 characters for a custom system prompt. These are application limits, not billing or abuse controls.
+- Uses POST for conversation payloads; does not log custom system-prompt text; marks responses and validation errors `no-store`.
+- Builds context from the selected conversation when sending, so a new chat starts with its own first message.
+- Includes a Convex persistence path, but its current list query exposes all conversations in that deployment. Leave persistence off for real users until ownership and authorization are fixed and verified.
+
+## Stack
+
+| Layer | Project dependencies / approach |
+| --- | --- |
+| UI | React 19, Tailwind CSS, Lucide icons |
+| Routing & server | TanStack Router / Start, Vinxi |
+| Model | Anthropic Claude SDK |
+| Optional persistence | Convex (not safe for real users yet; see warning above) |
+| Tests | Node’s built-in test runner |
+
+## Deployment notes
+
+For local Netlify function testing, install the Netlify CLI and run `netlify dev`. For deployment, connect the repository in Netlify and configure server-side environment variables in the site dashboard. Confirm build command and output directory there; do not expose secrets in client code.
+
+Before a public release, use HTTPS; review provider retention and logging; add authentication, per-user ownership checks, rate limits, and abuse controls; and verify the deployment settings. The current repository does not claim these production controls are complete.
+
+## Accessibility & privacy checklist
+
+See [the Android/TalkBack checklist](docs/ACCESSIBILITY.md) for keyboard and focus checks, narrow-screen layout, reduced motion, and privacy safeguards. The checklist asks release testers to record evidence and mark untested items pending rather than treating them as passed.
+
+## License
+
+[MIT License](LICENSE).
+
+---
+
+A project by **Kastine Augak**.
